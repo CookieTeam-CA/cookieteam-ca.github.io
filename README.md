@@ -116,3 +116,34 @@ causes cleanup to reject. Already-failed images are checked after hydration so
 their error event cannot be missed before React attaches its handlers.
 A centered spinner remains visible until each image loads, including after a
 source change; images that loaded before hydration clear the spinner immediately.
+
+### CookieAttack Wrapped
+
+`/stats/wrapped` (whole server) and `/stats/wrapped/{player}` are prerendered from a
+frozen snapshot in `app/stats/data` and `public/wrapped`. Databases never go into Git
+or onto the web server; a script reduces them to small JSON files and map images:
+
+```bash
+# On the machine with the CoreProtect SQLite database (read-only, one pass):
+bun run wrapped:coreprotect /path/to/database.db coreprotect.json
+# In this repository, then commit the changed files:
+bun run wrapped:build --lands lands.db --coreprotect coreprotect.json
+```
+
+`--coreprotect` is optional; without it the chapters about building, online times,
+chat, routes and places of death are left out. It also accepts the database directly. `--cache <dir>` keeps
+API and map downloads between runs. The script reads the stats API, the Pl3xMap tiles
+of map.cookieattack.de, the Lands database and Mojang's German item names.
+Bedrock players (name starts with a dot) are missing from the stats API. Their Wrapped
+uses Lands and CoreProtect only, and their skins are stored in `public/wrapped/skins`.
+Signs and what players took from chests are never read. Of commands only the name is
+kept, of chat only message counts and the five most sent messages. Blocks placed faster
+than a person can build (growing trees, WorldEdit) do not count. Damaged pages, which
+happen when a running server's database is copied, are skipped and reported. Clocks start at
+`scripts/wrapped/season.ts`.
+
+The pictures at `.../bild/story.png` (1080×1920) and `.../bild/quer.png` (1200×630,
+link previews) are drawn on the first request and refreshed at most once an hour, because
+they show the player's current skin and CookieCapes cape. Map tiles in
+`public/wrapped/tiles` cover the whole overworld and Nether, so the map stays sharp
+without requests to the live map.

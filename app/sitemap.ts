@@ -9,7 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.6,
     })),
-    ...["/stats", "/stats/statistiken", "/stats/punkte", "/stats/spieler", "/stats/achievements"].map(path => ({
+    ...["/stats", "/stats/statistiken", "/stats/punkte", "/stats/spieler", "/stats/achievements", "/stats/wrapped"].map(path => ({
       url: `${baseUrl}${path}`,
       lastModified: new Date(),
       changeFrequency: "daily" as const,

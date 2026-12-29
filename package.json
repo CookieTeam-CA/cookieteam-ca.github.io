@@ -8,7 +8,9 @@
     "build": "bun --bun next build",
     "start": "bun --bun next start",
     "lint": "bun --bun eslint",
-    "test": "bun test --pass-with-no-tests"
+    "test": "bun test --pass-with-no-tests",
+    "wrapped:build": "bun scripts/wrapped/build.ts",
+    "wrapped:coreprotect": "bun scripts/wrapped/coreprotect-export.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

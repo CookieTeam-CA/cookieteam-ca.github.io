@@ -11,6 +11,14 @@
 .stats-hero h1 { font-family: var(--font-nexa), sans-serif; font-size: clamp(36px, 5vw, 56px); line-height: 1.15; letter-spacing: -.04em; overflow-wrap: anywhere; }
 .stats-hero h1 > span { color: var(--stats-orange); }
 .stats-description { color: var(--muted-foreground); max-width: 680px; margin: 16px 0 0; font-size: 15px; line-height: 1.8; text-wrap: pretty; }
+.stats-wrapped-link { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 120px; margin: 36px 0; padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: linear-gradient(to right, #050505f2 20%, #050505a6), url("/wrapped/world.webp") 60% 42% / 1800px; background-origin: border-box; transition: border-color .2s; }
+.stats-wrapped-link:hover { border-color: var(--stats-orange); }
+.stats-wrapped-link > span:first-child { color: #d4d4d8; font-size: 14px; }
+.stats-wrapped-link strong { display: block; margin-bottom: 6px; color: #f5f5f5; font-family: var(--font-nexa), sans-serif; font-weight: 400; font-size: 24px; }
+.stats-wrapped-link > span:last-child { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; white-space: nowrap; }
+.stats-wrapped-link svg { width: 18px; height: 18px; transition: transform .2s; }
+.stats-wrapped-link:hover svg { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .stats-wrapped-link svg { transition: none; } .stats-wrapped-link:hover svg { transform: none; } }
 .stats-metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 16px; margin: 36px 0; }
 .stats-metrics > div { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
 .stats-metrics > div > span { display: block; color: #a1a1aa; font-size: 12px; margin-bottom: 10px; }

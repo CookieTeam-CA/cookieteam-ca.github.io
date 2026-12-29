@@ -8,7 +8,7 @@ import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 
-const links = [["/stats", "Übersicht"], ["/stats/statistiken", "Statistiken"], ["/stats/punkte", "Punkte"], ["/stats/achievements", "Achievements"], ["/stats/spieler", "Spieler"]];
+const links = [["/stats", "Übersicht"], ["/stats/statistiken", "Statistiken"], ["/stats/punkte", "Punkte"], ["/stats/achievements", "Achievements"], ["/stats/spieler", "Spieler"], ["/stats/wrapped", "Wrapped"]];
 export default function StatsNav() {
   const pathname = usePathname();
   const isHome = useSelectedLayoutSegment() === null;

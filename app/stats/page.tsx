@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { statHref } from "./lib/routes";
@@ -26,6 +27,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const highlights = ["minecraft:custom/minecraft:play_time", "minecraft:custom/minecraft:jump", "minecraft:mined/minecraft:diamond_ore", "minecraft:custom/minecraft:mob_kills"];
   return <>
     <Hero title="CookieAttack Stats" description="Erhalte einen Überblick über CookieAttack 6 und seine Spieler. Sieh dir alle Statistiken und Erfolge der Spieler an. Messe dich mit anderen Spielern, indem du die meisten Punkte erzielst." />
+    <Link className="stats-wrapped-link" href="/stats/wrapped"><span><strong>CookieAttack Wrapped</strong>Der Rückblick auf CookieAttack 6</span><span>Ansehen<ArrowRight aria-hidden="true" /></span></Link>
     <Metrics items={[{ label: "Spieler", value: number(data.player_count) }, { label: "Statistiken", value: number(data.stat_count) }, { label: "Gesamte Spielzeit", value: formatStatValue(playTimeKey, totalPlayTime) }, { label: "Vergebene Punkte", value: number(data.total_points) }]} />
     <Podium players={data.top3} />
     <div className="stats-section-heading"><h2>Statistiken</h2><Link href="/stats/statistiken">Alle Statistiken ↗</Link></div>

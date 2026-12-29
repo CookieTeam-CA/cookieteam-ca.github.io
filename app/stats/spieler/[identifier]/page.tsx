@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { advancementHref, playerHref, statHref } from "../../lib/routes";
 import { getProfile } from "../../lib/api";
 import { type Query } from "../../lib/query";
@@ -6,6 +7,8 @@ import { date, Hero, Metrics, number } from "../../components/UI";
 import PlayerVisual from "../../components/PlayerVisual";
 import Collection from "../../components/Collection";
 import { nameSort, rankSort, timeSort, valueSort } from "../../lib/collections";
+import { findPlayer } from "@/app/(wrapped)/stats/wrapped/lib/data";
+import { wrappedHref } from "@/app/(wrapped)/stats/wrapped/lib/format";
 import { achievementPercentage, CA6_ACHIEVEMENT_TOTAL } from "../../lib/achievement-progress";
 
 export async function generateMetadata({ params, searchParams }: { params: Promise<{ identifier: string }>; searchParams: Promise<Query> }) {
@@ -37,6 +40,7 @@ export default async function PlayerPage({ params, searchParams }: { params: Pro
   return <>
     <Link className="stats-back" href="/stats/spieler">← Alle Spieler</Link>
     <div className={`stats-profile-hero ${player.rank <= 3 ? `podium-${player.rank}` : ""}`}><div><Hero title={player.username} description={`Zuletzt synchronisiert: ${date(player.last_sync)}`} /><div className="stats-profile-name"><PlayerVisual uuid={player.uuid} username={player.username} size={40} /><span>{player.username}</span></div></div><PlayerVisual uuid={player.uuid} username={player.username} skin interactive priority /></div>
+    {findPlayer(player.uuid) && <Link className="stats-wrapped-link" href={wrappedHref(findPlayer(player.uuid)!.name)}><span><strong>Wrapped von {player.username}</strong>Der persönliche Rückblick auf CookieAttack 6</span><span>Ansehen<ArrowRight aria-hidden="true" /></span></Link>}
     <Metrics items={[{ label: "Gesamtpunkte", value: number(player.points) }, { label: "Statistik-Punkte", value: number(player.stat_points) }, { label: "Achievement-Punkte", value: number(player.advancement_points) }, { label: "Achievement-Fortschritt", value: `${number(completion)} %` }]} />
     <section className="stats-profile-progress" aria-label="Achievement-Fortschritt">
       <p>Achievement-Fortschritt <span>{number(player.legacy_advancement_count)} / {number(CA6_ACHIEVEMENT_TOTAL)} abgeschlossen</span></p>
