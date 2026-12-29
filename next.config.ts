@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   },
   // The Wrapped pictures read these files at runtime, which static analysis cannot see.
   outputFileTracingIncludes: {
-    "/stats/wrapped/**": ["./public/wrapped/*", "./public/wrapped/lands/**", "./public/wrapped/skins/**", "./public/fonts/Nexa-Heavy.woff", "./public/minilogo.png", "./public/minecraft/sprites.png", "./node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf"],
+    "/stats/wrapped/**/bild/**": ["./public/wrapped/world.webp", "./public/wrapped/claims.json", "./public/wrapped/lands/**", "./public/wrapped/skins/**", "./public/fonts/Nexa-Heavy.woff", "./public/minilogo.png", "./public/minecraft/sprites.png", "./node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf"],
   },
   async headers() {
     return [{

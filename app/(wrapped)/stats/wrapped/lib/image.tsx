@@ -11,7 +11,8 @@ import { isBedrock, skinUrl } from "./skins";
 
 type Card = { title: string; subtitle: string; path: string; land: Land | null; figure?: { uuid: string; type: Axis | null; item?: string }; figures: [string, string][]; note?: string };
 const sizes: Record<string, { width: number; height: number }> = { "story.png": { width: 1080, height: 1920 }, "quer.png": { width: 1200, height: 630 } };
-const file = (path: string) => readFile(join(process.cwd(), "public", path));
+// Without the ignore, tracing packs all of public/ (with the gallery over 250 MB) into the function. New files belong in next.config.ts.
+const file = (path: string) => readFile(join(/* turbopackIgnore: true */ process.cwd(), "public", path));
 const uri = (bytes: Buffer, type: string) => `data:${type};base64,${bytes.toString("base64")}`;
 
 /** The player in a pose that fits how they play, with their CookieCapes cape and favourite tool. */
