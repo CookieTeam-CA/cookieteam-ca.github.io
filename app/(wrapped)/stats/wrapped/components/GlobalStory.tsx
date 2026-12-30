@@ -46,18 +46,18 @@ export default function GlobalStory({ data, players }: { data: GlobalWrapped; pl
       { id: "claims", label: "Die Claims", scene: { ...WHOLE, dim: 0.55, overlay: { kind: "lapse", src: "/wrapped/claims.json", cell: 16, until: hoursAll, seconds: 11 } }, content: <>
         <Title>So habt ihr die Map geclaimt</Title>
         <LapseCaption start={data.start} unit="Chunks" />
-        <Text>Das ist nur die Overworld. Insgesamt habt ihr {n(data.chunks)} Chunks in {n(data.lands)} Lands geclaimt.</Text>
+        <Text>Das ist nur die Overworld. Insgesamt habt ihr {n(data.chunks)} Chunks in {n(data.lands)} Ländern geclaimt.</Text>
       </> },
       { id: "zusammen", label: "Zusammen", scene: { x: data.biggest.center[0], z: data.biggest.center[1], span: data.biggest.image.size * 0.8, dim: 0.2, overlay: { kind: "land", land: data.biggest } }, content: <>
         <Title>Die meisten haben zusammen gewohnt</Title>
         <Rise className="wr-dots"><span role="img" aria-label={`${data.shared} von ${data.lands} Lands haben mehrere Spieler`}>{Array.from({ length: data.lands }, (_, index) => <i key={index} data-marked={index < data.shared || undefined} style={{ animationDelay: `${600 + index * 9}ms` }} />)}</span></Rise>
-        <Text>{n(data.shared)} von {n(data.lands)} Lands haben mehr als einen Spieler.{data.connected && <> Die meisten Mitbewohner hat <Player player={data.connected} known={isKnown(data.connected)} />: {data.connected.people} Spieler in {data.connected.lands} Lands.</>}</Text>
+        <Text>{n(data.shared)} von {n(data.lands)} Lands haben Mitbewohner.{data.connected && <> Die meisten Mitbewohner hat <Player player={data.connected} known={isKnown(data.connected)} />: {data.connected.people} Spieler in {data.connected.lands} Lands.</>}</Text>
         <Rise><p className="wr-note">Auf der Karte: {data.biggest.name && `${data.biggest.name}, `}das größte Land mit {n(data.biggest.chunks)} Chunks</p></Rise>
       </> },
       { id: "strecke", label: "Die Strecke", scene: { ...WHOLE, dim: 0.62, overlay: { kind: "path", blocks: data.km * 1000 } }, content: <>
         <Figure value={data.km} unit="Kilometer" />
         <Title>{data.km < EARTH ? "Fast einmal um die Erde" : `${nd(data.km / EARTH)} Mal um die Erde`}</Title>
-        <Text>{data.km < EARTH && <>Es fehlen nur noch {n(EARTH - data.km)} km. </>}Die Linie auf der Karte zeigt eure gesamte Strecke.</Text>
+        <Text>{data.km < EARTH && <>Es fehlen nur noch {n(EARTH - data.km)} km. </>}</Text>
         <Rows label="Fortbewegung" rows={data.travel.slice(0, 5).map(item => ({ key: item.mode, label: item.mode, value: `${n(item.km)} km`, share: item.km / data.travel[0].km }))} />
       </> },
       { id: "abgebaut", label: "Abgebaut", scene: { ...HOME, span: 620, dim: 0.25, overlay: { kind: "square", ...HOME, size: side } }, content: <>
@@ -81,7 +81,6 @@ export default function GlobalStory({ data, players }: { data: GlobalWrapped; pl
         </> },
         { id: "orte", label: "Die beliebtesten Orte", scene: { ...WHOLE, dim: 0.66, overlay: { kind: "heat", src: "/wrapped/visitors.json", cell: 64, max: core.busiest[0].players } }, content: <>
           <Title>Hier waren die meisten von euch</Title>
-          <Text>Je heller, desto mehr verschiedene Spieler haben dort etwas gemacht. Der Spawn zählt nicht mit.</Text>
           <Rows label="Die beliebtesten Orte" rows={core.busiest.map(place => ({ key: `${place.x},${place.z}`, label: place.land ?? `Bei ${place.x}, ${place.z}`, value: `${n(place.players)} Spieler`, share: place.players / core.busiest[0].players, note: place.land ? `${place.x}, ${place.z}` : undefined }))} />
         </> },
       ] satisfies Chapter[] : []),

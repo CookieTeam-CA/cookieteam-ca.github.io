@@ -1,18 +1,17 @@
 import type { Axis } from "@/app/stats/lib/wrapped-types";
 
 export const axisNames: Record<Axis, string> = { mining: "Abbauen", building: "Bauen", fighting: "Kämpfen", exploring: "Reisen", trading: "Handeln", farming: "Ernten", crafting: "Craften" };
-/** Play styles as animals: gender neutral, and each does what the player does. */
+
 export const styles: Record<Axis, { name: string; article: string; text: string }> = {
-  mining: { name: "Maulwurf", article: "ein", text: "Du hast pro Stunde mehr abgebaut als die meisten anderen." },
-  building: { name: "Biber", article: "ein", text: "Du hast pro Stunde mehr Blöcke gesetzt als die meisten anderen." },
-  fighting: { name: "Wolf", article: "ein", text: "Du hast pro Stunde mehr gekämpft als die meisten anderen." },
+  mining: { name: "Maulwurf", article: "ein", text: "Du hast mehr abgebaut als die meisten anderen." },
+  building: { name: "Biber", article: "ein", text: "Du hast mehr Blöcke gesetzt als die meisten anderen." },
+  fighting: { name: "Wolf", article: "ein", text: "Du hast mehr gekämpft als die meisten anderen." },
   exploring: { name: "Zugvogel", article: "ein", text: "Du warst mehr unterwegs als die meisten anderen." },
   trading: { name: "Fuchs", article: "ein", text: "Du hast mehr mit Villagern gehandelt als die meisten anderen." },
-  farming: { name: "Biene", article: "eine", text: "Du hast pro Stunde mehr geerntet als die meisten anderen." },
-  crafting: { name: "Ameise", article: "eine", text: "Du hast pro Stunde mehr gecraftet als die meisten anderen." },
+  farming: { name: "Biene", article: "eine", text: "Du hast mehr geerntet als die meisten anderen." },
+  crafting: { name: "Ameise", article: "eine", text: "Du hast mehr gecraftet als die meisten anderen." },
 };
 
-/** What a player did, as the rest of a sentence that starts with their name. */
 export const deeds: Record<string, string> = {
   "minecraft:nether/netherite_armor": "hatte die erste volle Netherite-Rüstung",
   "minecraft:nether/summon_wither": "hat den ersten Wither gespawnt",
