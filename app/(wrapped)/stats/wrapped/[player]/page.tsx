@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { preload } from "react-dom";
 import PlayerStory from "../components/PlayerStory";
 import { findPlayer, globalWrapped, playerRefs, players } from "../lib/data";
 import { nd, playtime, wrappedHref } from "../lib/format";
@@ -17,5 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PlayerWrappedPage({ params }: Props) {
   const player = findPlayer((await params).player);
   if (!player) notFound();
+  // The map is drawn by a script, so the browser cannot find this picture on its own.
+  preload(`/wrapped/${player.home?.world ?? player.core?.hotspot?.world ?? "world"}.avif`, { as: "fetch", crossOrigin: "anonymous" });
   return <PlayerStory player={player} closeUps={[globalWrapped.spawn, ...globalWrapped.nether]} start={globalWrapped.start} everyone={playerRefs} server={averages} />;
 }

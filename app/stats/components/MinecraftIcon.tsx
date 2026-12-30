@@ -27,7 +27,7 @@ export function MinecraftIcon({ statKey, category, achievement = false, size = 4
   const position = sprites[name ?? ""] ?? sprites[categoryItems[group] ?? "recovery_compass"] ?? sprites.stone;
   const style: CSSProperties = {
     width: size, height: size,
-    backgroundImage: "url('/minecraft/sprites.png')",
+    backgroundImage: "url('/minecraft/sprites.webp')",
     backgroundSize: `${atlas.columns * size}px ${atlas.rows * size}px`,
     backgroundPosition: `-${position[0] * size}px -${position[1] * size}px`,
   };

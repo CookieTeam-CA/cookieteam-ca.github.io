@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { animate, motion, useReducedMotion, type Variants } from "motion/react";
 import type { Axis, Item, Ref } from "@/app/stats/lib/wrapped-types";
 import { MinecraftIcon } from "@/app/stats/components/MinecraftIcon";
@@ -14,10 +14,27 @@ const ease = [0.22, 1, 0.36, 1] as const;
 export const rise: Variants = { hidden: { opacity: 0, y: 16 }, shown: { opacity: 1, y: 0, transition: { duration: 0.6, ease } } };
 const word: Variants = { hidden: { y: "105%" }, shown: { y: 0, transition: { duration: 0.75, ease } } };
 
-/** The headline of a chapter. Words rise out of their own line. */
+/** The headline of a chapter. Words rise out of their own line. When one is wider than the line, like a long name, all of it gets smaller. */
 export function Title({ children, level = 2 }: { children: string; level?: 1 | 2 }) {
-  const Tag = level === 1 ? motion.h1 : motion.h2;
-  return <Tag className="wr-title" aria-label={children} variants={{ shown: { transition: { staggerChildren: 0.045 } } }}>
+  const Tag = level === 1 ? motion.h1 : motion.h2, ref = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const title = ref.current;
+    if (!title) return;
+    let width = 0;
+    const fit = () => {
+      width = title.clientWidth;
+      title.style.fontSize = "";
+      const widest = Math.max(...Array.from(title.querySelectorAll<HTMLElement>(".wr-word"), part => part.offsetWidth));
+      if (width && widest > width) title.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(title).fontSize) * (width - 1) / widest * 10) / 10}px`;
+    };
+    fit();
+    const observer = new ResizeObserver(() => { if (title.clientWidth !== width) fit(); });
+    observer.observe(title);
+    let mounted = true;
+    document.fonts.ready.then(() => { if (mounted) fit(); });
+    return () => { mounted = false; observer.disconnect(); };
+  }, [children]);
+  return <Tag ref={ref} className="wr-title" aria-label={children} variants={{ shown: { transition: { staggerChildren: 0.045 } } }}>
     {children.split(" ").map((part, index) => <span key={index} className="wr-word" aria-hidden="true"><motion.span variants={word}>{part}</motion.span>{" "}</span>)}
   </Tag>;
 }
@@ -136,13 +153,23 @@ export function Timeline({ entries, label }: { entries: { key: string; at: numbe
   </motion.ol>;
 }
 
+/** A smooth closed line around the dial. It never swings past the values, so quiet hours stay on the ring. */
+function dialLine(radii: number[]) {
+  const count = radii.length, turn = Math.PI * 2 / count, at = (index: number) => radii[(index + count) % count];
+  const point = (index: number, radius: number) => { const angle = (index + 0.5) * turn - Math.PI / 2; return `${(Math.cos(angle) * radius).toFixed(2)} ${(Math.sin(angle) * radius).toFixed(2)}`; };
+  const slope = (index: number) => { const before = at(index) - at(index - 1), after = at(index + 1) - at(index); return before * after > 0 ? 2 * before * after / (before + after) : 0; };
+  return `M${point(0, at(0))}${radii.map((radius, index) => `C${point(index + 1 / 3, radius + slope(index) / 3)} ${point(index + 2 / 3, at(index + 1) - slope(index + 1) / 3)} ${point(index + 1, at(index + 1))}`).join("")}Z`;
+}
 /** Playtime by hour of the day around a 24 hour dial, midnight on top. */
 export function Dial({ hours, peak }: { hours: number[]; peak: number }) {
-  const max = Math.max(...hours, 1);
-  return <motion.svg className="wr-dial" viewBox="-120 -120 240 240" role="img" aria-label={`Am aktivsten um ${peak} Uhr`} variants={{ hidden: { opacity: 0 }, shown: { opacity: 1, transition: { duration: 0.5, staggerChildren: 0.03 } } }}>
-    <circle r="42" className="wr-radar-ring" />
-    {hours.map((value, hour) => <g key={hour} transform={`rotate(${hour * 15 + 7.5})`}><motion.rect x="-7" y={-46 - value / max * 50} width="14" height={Math.max(1.5, value / max * 50)} rx="2" data-marked={hour === peak || undefined} variants={{ hidden: { opacity: 0, scaleY: 0 }, shown: { opacity: 1, scaleY: 1, transition: { duration: 0.6, ease } } }} style={{ originY: 1 }}><title>{`${hour} Uhr: ${n(value / 60)} Std.`}</title></motion.rect></g>)}
-    {[0, 6, 12, 18].map(hour => { const angle = hour * Math.PI / 12 - Math.PI / 2; return <text key={hour} x={Math.cos(angle) * 28} y={Math.sin(angle) * 28 + 4} textAnchor="middle">{hour}</text>; })}
+  const max = Math.max(...hours, 1), radii = hours.map(value => 46 + value / max * 54), line = dialLine(radii), top = (peak + 0.5) * Math.PI / 12 - Math.PI / 2;
+  return <motion.svg className="wr-dial" viewBox="-120 -120 240 240" role="img" aria-label={`Am aktivsten um ${peak} Uhr`} variants={rise}>
+    <motion.path d={`${line}M46 0A46 46 0 1 0 -46 0A46 46 0 1 0 46 0Z`} className="wr-dial-area" variants={{ hidden: { opacity: 0 }, shown: { opacity: 1, transition: { duration: 0.6, delay: 0.9 } } }} />
+    <circle r="46" className="wr-radar-ring" />
+    <motion.path d={line} className="wr-dial-line" variants={{ hidden: { pathLength: 0 }, shown: { pathLength: 1, transition: { duration: 1.4, ease } } }} />
+    <motion.circle className="wr-dial-peak" cx={Math.cos(top) * radii[peak]} cy={Math.sin(top) * radii[peak]} r="5" variants={{ hidden: { opacity: 0, scale: 0 }, shown: { opacity: 1, scale: 1, transition: { duration: 0.4, delay: 1.2, ease } } }} />
+    {hours.map((value, hour) => <rect key={hour} transform={`rotate(${hour * 15 + 7.5})`} x="-9" y="-104" width="18" height="60" fill="transparent"><title>{`${hour} Uhr: ${n(value / 60)} Std.`}</title></rect>)}
+    {[0, 6, 12, 18].map(hour => { const angle = hour * Math.PI / 12 - Math.PI / 2; return <text key={hour} x={Math.cos(angle) * 30} y={Math.sin(angle) * 30 + 4} textAnchor="middle">{hour}</text>; })}
   </motion.svg>;
 }
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import type { CloseUp } from "@/app/stats/lib/wrapped-types";
 import MapStage, { type LapseTick, type Scene } from "./MapStage";
@@ -14,15 +14,18 @@ export const StoryContext = createContext<{ go: (id: string) => void; onTick: (l
 
 export default function Story({ chapters, closeUps, closeHref, title }: { chapters: Chapter[]; closeUps: CloseUp[]; closeHref: string; title: string }) {
   const [index, setIndex] = useState(0);
+  /** The chapter whose text is on screen. It follows `index` once the old text has left, however fast somebody skips. */
+  const [shown, setShown] = useState(0);
   const reduced = useReducedMotion() ?? false;
   const wheelLock = useRef(0);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const slideRef = useRef<HTMLDivElement>(null);
-  const listeners = useRef(new Set<LapseTick>());
+  const listeners = useRef(new Set<LapseTick>()), lastTick = useRef<Parameters<LapseTick> | null>(null);
   const last = chapters.length - 1, router = useRouter();
 
   const show = useCallback((next: number) => {
     const target = Math.min(last, Math.max(0, next));
+    lastTick.current = null;
     setIndex(target);
     history.replaceState(history.state, "", target ? `#${chapters[target].id}` : location.pathname);
   }, [chapters, last]);
@@ -64,10 +67,10 @@ export default function Story({ chapters, closeUps, closeHref, title }: { chapte
 
   const context = useMemo(() => ({
     go: (id: string) => { const target = chapters.findIndex(chapter => chapter.id === id); if (target >= 0) show(target); },
-    onTick: (listener: LapseTick) => { listeners.current.add(listener); return () => { listeners.current.delete(listener); }; },
+    onTick: (listener: LapseTick) => { listeners.current.add(listener); /* The map may be done before the text is there. */ if (lastTick.current) listener(...lastTick.current); return () => { listeners.current.delete(listener); }; },
   }), [chapters, show]);
-  const tick = useCallback<LapseTick>((hours, cells) => listeners.current.forEach(listener => listener(hours, cells)), []);
-  const chapter = chapters[index];
+  const tick = useCallback<LapseTick>((hours, cells) => { lastTick.current = [hours, cells]; listeners.current.forEach(listener => listener(hours, cells)); }, []);
+  const chapter = chapters[index], text = chapters[shown];
 
   return <StoryContext.Provider value={context}>
     <main className="wr" aria-label={title}
@@ -80,7 +83,7 @@ export default function Story({ chapters, closeUps, closeHref, title }: { chapte
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 48) return;
         if (Math.abs(dx) > Math.abs(dy)) show(index + Math.sign(dx)); else step(Math.sign(dy), event.target);
       }}>
-      <MapStage scene={chapter.scene} closeUps={closeUps} reduced={reduced} onTick={tick} />
+      <MapStage scene={chapter.scene} next={chapters[index + 1]?.scene} closeUps={closeUps} reduced={reduced} onTick={tick} />
       <div className="wr-scrim" aria-hidden="true" />
       <header className="wr-top">
         <nav className="wr-progress" aria-label="Kapitel">
@@ -93,13 +96,11 @@ export default function Story({ chapters, closeUps, closeHref, title }: { chapte
         </div>
         <Link href={closeHref} className="wr-icon-button wr-close" aria-label="Wrapped schließen (Esc)" title="Schließen (Esc)"><X size={18} strokeWidth={1.5} /></Link>
       </header>
-      <AnimatePresence mode="wait">
-        <motion.section key={chapter.id} ref={slideRef} className="wr-slide" aria-label={chapter.label} aria-live="polite"
-          initial="hidden" animate="shown" exit="gone"
-          variants={{ shown: { transition: { delayChildren: reduced ? 0 : 0.35, staggerChildren: reduced ? 0 : 0.09 } }, gone: { opacity: 0, y: reduced ? 0 : -12, transition: { duration: 0.2, ease: "easeIn" } } }}>
-          <div className="wr-content">{chapter.content}</div>
-        </motion.section>
-      </AnimatePresence>
+      <motion.section key={text.id} ref={slideRef} className="wr-slide" aria-label={text.label} aria-live="polite"
+        initial="hidden" animate={shown === index ? "shown" : "gone"} onAnimationComplete={state => { if (state === "gone") setShown(index); }}
+        variants={{ shown: { opacity: 1, y: 0, transition: { delayChildren: reduced ? 0 : 0.35, staggerChildren: reduced ? 0 : 0.09 } }, gone: { opacity: 0, y: reduced ? 0 : -12, transition: { duration: 0.2, ease: "easeIn" } } }}>
+        <div className="wr-content">{text.content}</div>
+      </motion.section>
       <footer className="wr-controls">
         <button type="button" className="wr-icon-button" aria-label="Vorheriges Kapitel" disabled={index === 0} onClick={() => show(index - 1)}><ArrowUp size={18} strokeWidth={1.5} /></button>
         <button type="button" className="wr-icon-button" aria-label="Nächstes Kapitel" disabled={index === last} onClick={() => show(index + 1)}><ArrowDown size={18} strokeWidth={1.5} /></button>

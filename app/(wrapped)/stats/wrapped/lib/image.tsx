@@ -21,7 +21,7 @@ async function figureOf({ uuid, type, item }: NonNullable<Card["figure"]>, heigh
     const signal = AbortSignal.timeout(8000);
     const { skin, cape } = isBedrock(uuid) ? { skin: await file(`wrapped/skins/${uuid}.png`), cape: undefined } : await playerTextures(uuid, signal).catch(async () => ({ skin: await download(skinUrl(uuid), signal, true), cape: undefined }));
     const position = item ? (atlas.sprites as Record<string, number[]>)[item] : undefined;
-    const sprite = position && await sharp(await file("minecraft/sprites.png")).extract({ left: position[0] * 16, top: position[1] * 16, width: 16, height: 16 }).png().toBuffer();
+    const sprite = position && await sharp(await file("minecraft/sprites.webp")).extract({ left: position[0] * 16, top: position[1] * 16, width: 16, height: 16 }).png().toBuffer();
     const pose = cape ? poses.cape : type === "mining" || type === "fighting" ? poses.swing : type === "exploring" || type === "trading" ? poses.run : poses.wave;
     const figure = await renderFigure({ skin, cape, item: sprite, pose, height });
     return { ...figure, src: uri(figure.png, "image/png") };

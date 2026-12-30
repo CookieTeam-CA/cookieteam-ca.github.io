@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Check, Download, Link2, Share2 } from "lucide-react";
 import { rise } from "./parts";
@@ -8,22 +8,26 @@ import { rise } from "./parts";
 /** The picture at the end. It is loaded ahead of the tap, because browsers only open the share sheet right after one. */
 export default function ShareCard({ base, name, text }: { base: string; name: string; text: string }) {
   const image = `${base}/story.png`, filename = `CookieAttack-Wrapped-${name}.png`;
-  const file = useRef<File | null>(null);
+  const file = useRef<File | null>(null), pending = useRef<Promise<void> | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);
   const [source, setSource] = useState<string>();
-  useEffect(() => {
-    const controller = new AbortController();
-    let url: string | undefined;
-    fetch(image, { signal: controller.signal }).then(response => { if (!response.ok) throw new Error(String(response.status)); return response.blob(); }).then(blob => {
-      file.current = new File([blob], filename, { type: "image/png" });
-      url = URL.createObjectURL(blob);
-      setSource(url); setState("ready");
-      setCanShare(!!navigator.canShare?.({ files: [file.current] }));
-    }).catch(() => { if (!controller.signal.aborted) setState("failed"); });
-    return () => { controller.abort(); if (url) URL.revokeObjectURL(url); };
-  }, [image, filename]);
+  /** Loads the picture once; after a failure the next call tries again. */
+  const load = useCallback(() => pending.current ??= fetch(image).then(response => { if (!response.ok) throw new Error(String(response.status)); return response.blob(); }).then(blob => {
+    file.current = new File([blob], filename, { type: "image/png" });
+    setSource(URL.createObjectURL(blob)); setState("ready");
+    setCanShare(!!navigator.canShare?.({ files: [file.current] }));
+  }).catch(() => { pending.current = null; setState("failed"); }), [image, filename]);
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => () => { if (source) URL.revokeObjectURL(source); }, [source]);
+  const save = async () => {
+    if (!file.current) { setState("loading"); await load(); }
+    if (!file.current) return;
+    const link = document.createElement("a"), url = URL.createObjectURL(file.current);
+    link.href = url; link.download = filename; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
   const share = async () => {
     if (!file.current) return;
     try { await navigator.share({ files: [file.current], text, url: location.origin + base.replace(/\/bild$/, "") }); }
@@ -40,7 +44,7 @@ export default function ShareCard({ base, name, text }: { base: string; name: st
     </div>
     <div className="wr-actions">
       {canShare && <button type="button" className="wr-button" data-primary onClick={share}><Share2 size={18} strokeWidth={1.5} />Bild teilen</button>}
-      <a className="wr-button" data-primary={!canShare || undefined} href={source ?? image} download={filename}><Download size={18} strokeWidth={1.5} />Bild speichern</a>
+      <button type="button" className="wr-button" data-primary={!canShare || undefined} onClick={save}><Download size={18} strokeWidth={1.5} />Bild speichern</button>
       <button type="button" className="wr-button" onClick={copy}>{copied ? <Check size={18} strokeWidth={1.5} /> : <Link2 size={18} strokeWidth={1.5} />}<span aria-live="polite">{copied ? "Kopiert" : "Link kopieren"}</span></button>
     </div>
   </motion.div>;

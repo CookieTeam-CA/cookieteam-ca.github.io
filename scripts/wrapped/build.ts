@@ -151,7 +151,10 @@ mkdirSync(join(publicDir, "lands"), { recursive: true });
 mkdirSync(dataDir, { recursive: true });
 for (const world of Object.keys(renderer) as WorldName[]) {
   if (world === "world_the_end" && !lands.some(land => land.world === world)) continue;
-  await (await cutout(world, -WORLD_SIZE / 2, -WORLD_SIZE / 2, WORLD_SIZE, 3)).webp({ quality: 72 }).toFile(join(publicDir, `${world}.webp`));
+  const overview = await cutout(world, -WORLD_SIZE / 2, -WORLD_SIZE / 2, WORLD_SIZE, 3);
+  // The page loads the AVIF, the share pictures are cut from the WebP.
+  await overview.clone().avif({ quality: 45, effort: 4 }).toFile(join(publicDir, `${world}.avif`));
+  await overview.webp({ quality: 72 }).toFile(join(publicDir, `${world}.webp`));
 }
 const spawn: CloseUp = { world: "world", image: { src: "/wrapped/spawn.avif", x: -768, z: -768, size: 1536 } };
 const nether: CloseUp[] = [[0, 0], [900, -600]].map(([x, z], index) => ({ world: "world_nether", image: { src: `/wrapped/nether-${index + 1}.avif`, x: x - 768, z: z - 768, size: 1536 } }));
