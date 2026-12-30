@@ -27,7 +27,6 @@ export default function Story({ chapters, closeUps, closeHref, title }: { chapte
     history.replaceState(history.state, "", target ? `#${chapters[target].id}` : location.pathname);
   }, [chapters, last]);
 
-  // Shared links may point at one chapter.
   useEffect(() => {
     const found = chapters.findIndex(chapter => `#${chapter.id}` === location.hash);
     if (found <= 0) return;
@@ -49,7 +48,6 @@ export default function Story({ chapters, closeUps, closeHref, title }: { chapte
     return () => window.removeEventListener("keydown", onKey);
   }, [index, last, show, router, closeHref]);
 
-  /** Small screens may need to scroll a chapter before it can be left. */
   const canLeave = (direction: number, target: EventTarget) => {
     const scroller = (target as HTMLElement).closest<HTMLElement>("[data-scroll]") ?? slideRef.current;
     if (!scroller) return true;

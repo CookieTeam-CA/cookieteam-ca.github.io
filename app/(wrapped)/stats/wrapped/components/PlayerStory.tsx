@@ -15,7 +15,6 @@ import Story, { type Chapter } from "./Story";
 
 const WHOLE = { x: 0, z: 0, span: 21500 };
 
-/** What a player is compared with. */
 export type ServerAverages = Pick<NonNullable<GlobalWrapped["core"]>, "buildShare" | "builders" | "chat"> & { chatters: (Ref & { count: number })[] };
 
 export default function PlayerStory({ player, closeUps: shared, start, everyone, server }: { player: PlayerWrapped; closeUps: CloseUp[]; start: number; everyone: Ref[]; server: ServerAverages | null }) {
@@ -28,11 +27,9 @@ export default function PlayerStory({ player, closeUps: shared, start, everyone,
     const overworld = place.world === "world" ? { x: place.x, z: place.z } : { x: 0, z: 0 };
     const housemates = home ? [...home.owner && !owns ? [home.owner] : [], ...home.members.filter(member => member.uuid !== player.uuid)] : [];
     const [closest, second] = player.companions;
-    // People to watch next: whoever this player had most to do with.
     const next = [...player.companions, ...player.twin ? [player.twin] : []].filter((other, index, all) => isKnown(other.uuid) && all.findIndex(item => item.uuid === other.uuid) === index).map(({ uuid, name }) => ({ uuid, name }));
     const others = everyone.filter(other => other.uuid !== player.uuid);
     const firstBlock = core?.firsts.block, file = (kind: string) => `/wrapped/players/${player.uuid}-${kind}.json`;
-    // The best armor somebody ever completed.
     const [armor] = [["nether/netherite_armor", "netherite_chestplate", "Volle Netherite-Rüstung"], ["story/shiny_gear", "diamond_chestplate", "Volle Diamantrüstung"]]
       .flatMap(([key, icon, label]) => player.feats.filter(item => item.key === `minecraft:${key}`).map(item => ({ at: item.at, icon, label })));
     const chapters: (Chapter | false | null | undefined)[] = [
@@ -125,14 +122,14 @@ export default function PlayerStory({ player, closeUps: shared, start, everyone,
       </> : <>
         <Figure value={player.deaths} unit={player.deaths === 1 ? "Tod" : "Tode"} />
         <Title>{player.killers[0] ? `Dein größter Gegner: ${player.killers[0].key === "player" ? "andere Spieler" : player.killers[0].name}` : "Aber kein Mob hat dich erwischt"}</Title>
-        <Text>Du hast {n(player.mobKills)} Mobs getötet{player.victims[0] && <>, am häufigsten {player.victims[0].name}</>}.{player.sinceDeathHours >= 5 && <> Dein letzter Tod ist {n(player.sinceDeathHours)} Spielstunden her.</>}</Text>
+        <Text>Du hast {n(player.mobKills)} Mobs getötet{player.victims[0] && <>, am häufigsten {player.victims[0].name}</>}.</Text>
         {player.killers.length > 1 && <Rows label="Todesursachen" rows={player.killers.map(item => ({ key: item.key, label: item.key === "player" ? "Andere Spieler" : item.name, value: n(item.count), share: item.count / player.killers[0].count }))} />}
         {(core?.killedBy || core?.killed) && <Text>{core.killedBy && <><Player player={core.killedBy} known={isKnown(core.killedBy.uuid)} /> hat dich am häufigsten getötet: {n(core.killedBy.count)} Mal. </>}{core.killed && <>Du hast am häufigsten <Player player={core.killed} known={isKnown(core.killed.uuid)} /> getötet: {n(core.killed.count)} Mal.</>}</Text>}
       </> },
       core && server && core.chat.count > 0 && { id: "chat", label: "Dein Chat", scene: { ...overworld, span: 2800, dim: 0.6 }, content: <>
         <Figure value={core.chat.count} unit={core.chat.count === 1 ? "Chatnachricht" : "Chatnachrichten"} />
         <Title>{core.chat.count >= server.chat.total / server.chat.players ? "Du hast mehr geschrieben als der Durchschnitt" : "Du hast weniger geschrieben als der Durchschnitt"}</Title>
-        <Text>Damit bist du auf Platz {n(core.chat.rank)} von {n(server.chat.players)}. Im Durchschnitt waren es {n(server.chat.total / server.chat.players)} Nachrichten. Jeder Strich ist ein Spieler.</Text>
+        <Text>Damit bist du auf Platz {n(core.chat.rank)} von {n(server.chat.players)}. Im Durchschnitt waren es {n(server.chat.total / server.chat.players)} Nachrichten.</Text>
         <ChatLine dots={server.chatters} average={server.chat.total / server.chat.players} own={{ name: player.name, count: core.chat.count }} />
       </> },
       style && player.axes && { id: "typ", label: "Dein Spielstil", scene: { x: 3600, z: -5200, span: 3200, dim: 0.58 }, content: <>
