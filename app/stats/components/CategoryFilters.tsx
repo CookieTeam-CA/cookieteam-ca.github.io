@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 import { useEffect, useOptimistic, useRef, useTransition } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { categoryColor } from "../lib/collections";
+import { categoryColor, categoryLabel } from "../lib/collections";
 import { useStatsSearch } from "./SearchProvider";
 
 export default function CategoryFilters({ categories, excluded, prefix = "" }: { categories: string[]; excluded: string[]; prefix?: string }) {
@@ -37,9 +37,8 @@ export default function CategoryFilters({ categories, excluded, prefix = "" }: {
       const active = !optimisticExcluded.includes(category);
       const color = categoryColor(category);
       return <Button type="button" variant="ghost" size="sm" key={category} className="stats-category-chip" aria-pressed={active}
-        title={`${category} ${active ? "ausschließen" : "wieder einschließen"}`} onClick={() => toggle(category)}
-        style={active ? { color, backgroundColor: `${color}18` } : undefined}>
-        <span aria-hidden="true" style={active ? { backgroundColor: color } : undefined} />{category}
+        title={`${categoryLabel(category)} ${active ? "ausschließen" : "wieder einschließen"}`} onClick={() => toggle(category)} style={active ? { color, backgroundColor: `${color}1f`, borderColor: `${color}40` } : undefined}>
+        {categoryLabel(category)}
       </Button>;
     })}
   </div>;

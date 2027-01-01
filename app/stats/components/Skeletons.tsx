@@ -1,6 +1,6 @@
 export function ResultSkeleton({ table = false }: { table?: boolean }) {
   return <div className={table ? "stats-table-skeleton" : "stats-grid"} aria-hidden="true">
-    {Array.from({ length: table ? 8 : 12 }, (_, index) => table ? <div className="stats-skeleton-row" key={index}><span className="stats-skeleton square" /><span className="stats-skeleton line" /><span className="stats-skeleton line short" /></div> : <div className="stats-card stats-skeleton-card" key={index}><span className="stats-skeleton square" /><span className="stats-skeleton line" /><span className="stats-skeleton line short" /><span className="stats-skeleton line" /></div>)}
+    {Array.from({ length: table ? 8 : 12 }, (_, index) => table ? <div className="stats-skeleton-row" key={index}><span className="stats-skeleton square" /><span className="stats-skeleton line" /><span className="stats-skeleton line short" /></div> : <div className="stats-card stats-skeleton-card" key={index}><span className="stats-skeleton square" /><span className="stats-skeleton line" /><span className="stats-skeleton line short" /></div>)}
   </div>;
 }
 export default function PageSkeleton() {

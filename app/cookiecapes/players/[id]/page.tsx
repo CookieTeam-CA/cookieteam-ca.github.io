@@ -90,7 +90,7 @@ export default async function PlayerProfilePage({ params }: PageProps) {
 
     return (
         <main className="min-h-screen bg-[#050505] text-white overflow-x-hidden">
-            <div className="max-w-7xl mx-auto px-6 pt-32 pb-20">
+            <div className="max-w-7xl mx-auto px-6 pt-32 md:pt-36 pb-20">
 
                 <Link href="/cookiecapes/players" className="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition-colors mb-8 group">
                     <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />

@@ -1,16 +1,16 @@
-import Link from "next/link";
 import { decodeKey, statHref } from "../../lib/routes";
 import { getStatBoard } from "../../lib/api";
 import { type Query } from "../../lib/query";
-import { Hero, Metrics, number } from "../../components/UI";
-import { MinecraftIcon } from "../../components/MinecraftIcon";
+import { BackLink, Hero, Metrics, number } from "../../components/UI";
+import { ItemSlot } from "../../components/MinecraftIcon";
+import { categoryLabel, statName } from "../../lib/collections";
 import Leaderboard from "../../components/Leaderboard";
 import { formatStatValue } from "../../lib/stat-units";
 
 export async function generateMetadata({ params, searchParams }: { params: Promise<{ key: string[] }>; searchParams: Promise<Query> }) {
   const key = decodeKey((await params).key);
   const data = await getStatBoard(key, await searchParams);
-  const label = data.metadata.display_name;
+  const label = statName(data.metadata.display_name);
   return { title: label, alternates: { canonical: statHref(key) } };
 }
 
@@ -20,5 +20,8 @@ export default async function StatPage({ params, searchParams }: { params: Promi
   const data = await getStatBoard(key, query);
   const info = data.metadata;
   const entries = data.items;
-  return <><Link className="stats-back" href="/stats/statistiken">← Alle Statistiken</Link><div className="stats-detail-icon"><MinecraftIcon statKey={key} size={64} /></div><Hero title={info.display_name} description="Die höchsten Werte gewinnen. Platz 1 erhält 5 Punkte, Platz 2 erhält 3 Punkte und Platz 3 erhält 1 Punkt." /><Metrics items={[{ label: "Spieler mit positivem Wert", value: number(data.summary.participants) }, { label: "Höchster Wert", value: formatStatValue(key, data.summary.maximum) }, { label: "Summe", value: formatStatValue(key, data.summary.sum) }, { label: "Durchschnitt (aktive Spieler)", value: formatStatValue(key, data.summary.average) }]} /><Leaderboard entries={entries} data={data} query={query} statKey={key} /></>;
+  return <><BackLink href="/stats/statistiken">Alle Statistiken</BackLink>
+    <Hero icon={<ItemSlot statKey={key} large />} title={statName(info.display_name)} description={`${categoryLabel(info.category)} · Der höchste Wert gewinnt`} />
+    <Metrics items={[{ label: "Spieler", value: number(data.summary.participants) }, { label: "Höchster Wert", value: formatStatValue(key, data.summary.maximum) }, { label: "Summe", value: formatStatValue(key, data.summary.sum) }, { label: "Durchschnitt", value: formatStatValue(key, data.summary.average) }]} />
+    <Leaderboard listOnly entries={entries} data={data} query={query} statKey={key} maximum={data.summary.maximum} /></>;
 }

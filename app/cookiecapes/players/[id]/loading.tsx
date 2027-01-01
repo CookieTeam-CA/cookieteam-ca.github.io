@@ -6,7 +6,7 @@ export default async function PlayerProfileLoading() {
   const { locale } = await getTranslations();
     return (
         <main className="min-h-screen bg-[#050505] text-white overflow-x-hidden">
-            <div className="max-w-7xl mx-auto px-6 pt-32 pb-20 animate-pulse">
+            <div className="max-w-7xl mx-auto px-6 pt-32 md:pt-36 pb-20 animate-pulse">
                 
                 <div className="inline-flex items-center gap-2 text-zinc-600 mb-8">
                     <ArrowLeft size={20} />

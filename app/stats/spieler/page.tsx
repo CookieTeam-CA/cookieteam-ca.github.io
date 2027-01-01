@@ -13,11 +13,11 @@ export default async function PlayersPage({ searchParams }: { searchParams: Prom
   const data = await getDirectory(query);
   const rows = data.items.map(player => ({ id: player.uuid, name: player.username, href: playerHref(player.uuid), player,
     rank: player.rank, points: player.points, value: player.legacy_advancement_count,
-    description: `${player.legacy_advancement_count} / ${CA6_ACHIEVEMENT_TOTAL} Achievements`,
+    valueText: `${player.legacy_advancement_count} / ${CA6_ACHIEVEMENT_TOTAL}`,
   }));
-  return <><Hero title="Unsere Spieler" description="Entdecke alle Spieler, die auf CookieAttack gespielt haben, und sieh dir ihre Stats und Erfolge an." />
-    <Collection rows={rows} data={data} query={query} label="Spieler" placeholder="Minecraft Name suchen..." defaultSort="points_desc"
+  return <><Hero title="Spieler" description="Alle, die auf CookieAttack 6 gespielt haben, mit ihren Statistiken und Achievements." />
+    <Collection rows={rows} data={data} query={query} label="Spieler" placeholder="Minecraft-Name suchen" defaultSort="points_desc"
       sortOptions={[...pointSort, ...nameSort, ...rankSort, { value: "value_desc", label: "Meiste Achievements" }, { value: "value_asc", label: "Wenigste Achievements" }]}
-      columns={[{ key: "rank", label: "Gesamtplatz" }, { key: "points", label: "Punkte" }, { key: "value", label: "Achievements" }]} />
+      columns={[{ key: "rank", label: "Platz" }, { key: "points", label: "Punkte" }, { key: "value", label: "Achievements", minor: true }]} />
   </>;
 }

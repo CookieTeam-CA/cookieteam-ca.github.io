@@ -4,7 +4,7 @@
   --stats-orange: #ff7b00; --stats-blue: #60a5fa; --stats-green: #4ade80; --stats-error: #fca5a5;
   --stats-pad: 18px; --stats-gap: 16px;
   color-scheme: dark; color: var(--stats-ink); background: var(--stats-page);
-  min-height: 100vh; padding: 100px 28px 40px;
+  min-height: 100vh; padding: 136px 28px 40px;
   font-family: var(--font-geist-sans), sans-serif; font-size: 14px; line-height: 1.5;
 }
 .workspace[data-theme="light"] {

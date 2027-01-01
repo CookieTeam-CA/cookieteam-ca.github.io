@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { useReducedMotion } from "../lib/visibility";
@@ -121,13 +120,10 @@ export default function GalleryClient({ allAssets }: { allAssets: Asset[] }) {
     const currentAsset = lightboxIndex !== null ? filteredAssets[lightboxIndex] : null;
 
     return (
-        <div ref={containerRef} className="min-h-screen bg-[#050505] text-white p-6 md:p-12">
+        <div ref={containerRef} className="min-h-screen bg-[#050505] text-white px-6 pt-28 pb-6 md:px-12 md:pb-12">
 
-            <div className="max-w-7xl mx-auto mb-8 flex justify-between items-center">
+            <div className="max-w-7xl mx-auto mb-8">
                 <h1 className="font-nexa text-4xl md:text-5xl text-white">Galerie</h1>
-                <Button asChild variant="outline"><Link href="/">
-                    Zurück
-                </Link></Button>
             </div>
 
             <div className="max-w-7xl mx-auto mb-10 overflow-x-auto pb-4">

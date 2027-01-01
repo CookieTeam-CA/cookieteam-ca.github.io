@@ -428,7 +428,7 @@ export default function CapeCreator({ account: initialAccount, onAccountLinked, 
           {error && pending && <Button variant="outline" onClick={() => setJob({ ...job })}>{t("Retry status")}</Button>}
         </div>
       </div>
-      <div className="relative min-w-0 lg:sticky lg:top-24 lg:self-start">
+      <div className="relative min-w-0 lg:sticky lg:top-32 lg:self-start">
         <div role="group" aria-label={t("3D preview of {name}", { name: player?.minecraft_name ?? name })} className="cape-upload-preview relative h-96 w-full">
           <CapeViewer allowElytraSwitch cameraDistance={46} focusCapeKey={sourceKey || undefined} capeUrl={source ? undefined : initialCapeUrl} animationManifest={source ? undefined : initialAnimationManifest} capeFrame={preview ?? undefined} minecraftName={player?.minecraft_name} animation="idle" />
           {frames.length > 1 && <Button size="sm" type="button" variant="outline" className="absolute top-4 right-4 z-30" disabled={locked || reduced} onClick={() => setPlaying(value => !value)}>{playing && visible ? t("Pause") : t("Play")}</Button>}

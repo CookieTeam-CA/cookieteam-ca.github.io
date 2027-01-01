@@ -13,7 +13,7 @@ export default async function MinecraftCallback({ searchParams }: { searchParams
     if (typeof query.code !== "string" || typeof query.state !== "string" || query.error) throw new Error("Linking cancelled");
     result = await completeMinecraftLink(query.code, query.state);
   } catch {
-    return <main className="max-w-3xl mx-auto px-6 pt-32 pb-16 text-white"><ToastMessage message={t("Minecraft linking expired, was cancelled, or could not be verified. Please start again from your account.")} /><div className="rounded-3xl border border-white/10 bg-zinc-900/60 p-8"><h1 className="font-nexa text-3xl mb-4">{t("Back to your account")}</h1><Button asChild size="lg"><Link href="/cookiecapes/account">{t("Go to account")}</Link></Button></div></main>;
+    return <main className="max-w-3xl mx-auto px-6 pt-32 md:pt-36 pb-16 text-white"><ToastMessage message={t("Minecraft linking expired, was cancelled, or could not be verified. Please start again from your account.")} /><div className="rounded-3xl border border-white/10 bg-zinc-900/60 p-8"><h1 className="font-nexa text-3xl mb-4">{t("Back to your account")}</h1><Button asChild size="lg"><Link href="/cookiecapes/account">{t("Go to account")}</Link></Button></div></main>;
   }
-  return <main className="max-w-3xl mx-auto px-6 pt-32 pb-16 text-white"><ProfileSelection state={result.state} profiles={result.profiles} /></main>;
+  return <main className="max-w-3xl mx-auto px-6 pt-32 md:pt-36 pb-16 text-white"><ProfileSelection state={result.state} profiles={result.profiles} /></main>;
 }

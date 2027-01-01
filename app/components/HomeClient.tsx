@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import dynamic from "next/dynamic";
 import { ArrowDown, ArrowUpRight, Copy, Check } from "lucide-react";
 import StatNumber from "./StatNumber";
@@ -10,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Asset } from "../lib/types";
 import { Session } from "next-auth";
+import SiteHeader from "./SiteHeader";
 import SetupWizard from "./SetupWizard";
 import { useElementActive, usePageVisible, useReducedMotion } from "../lib/visibility";
 import { SlotText } from "slot-text/react";
@@ -82,10 +82,7 @@ export default function HomeClient({ initialAssets, session }: { initialAssets: 
 
   return (
     <div className="home-page">
-      <header className="home-nav">
-        <Link href="/" className="home-brand" aria-label="CookieAttack Startseite"><Image src="/minilogo.png" width={32} height={32} alt="" /><span>Cookie<span>Attack</span></span></Link>
-        <nav aria-label="Hauptnavigation"><Link href="/stats">CookieStats</Link><Link href="/cookiecapes">CookieCapes</Link></nav>
-      </header>
+      <SiteHeader />
       <section ref={heroRef} className="home-hero">
         <div className="home-hero-copy">
           <button onClick={handleCopyIp} className="home-server" aria-label="Serveradresse play.cookieattack.de kopieren" aria-describedby="home-server-status"><span className={serverStatus.online ? "server-dot online" : "server-dot"} /><span>play.cookieattack.de</span><span id="home-server-status" className="home-server-status">{serverStatus.loading ? <><Skeleton className="inline-block h-3 w-24 align-middle" /><span className="sr-only">Serverstatus wird geladen</span></> : serverStatus.online ? serverStatus.players ? serverStatus.players.online + " Spieler online" : "Online" : "Offline"}</span><span className="copy-feedback" data-copied={copied}><Copy size={16} aria-hidden="true" /><Check size={16} aria-hidden="true" /></span><span role="status" className="sr-only">{copied ? "Serveradresse kopiert" : ""}</span></button>

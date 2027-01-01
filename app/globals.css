@@ -151,7 +151,7 @@
 
   html {
     @apply font-sans;
-    scroll-padding-top: 96px;
+    scroll-padding-top: 124px;
   }
 
   :focus-visible {
@@ -184,13 +184,7 @@
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .hero-actions [data-slot="button"] { padding-inline: 20px; }
 .home-page { background: var(--background); color: var(--foreground); overflow-x: clip; }
-.home-nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1280px; margin: auto; padding: 24px; }
-.home-brand { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-nexa), sans-serif; font-size: 22px; }
-.home-brand > span > span { color: var(--primary); }
-.home-nav nav { display: flex; gap: 32px; color: var(--muted-foreground); font-size: 14px; }
-.home-nav nav a { display: inline-flex; align-items: center; min-height: 44px; }
-.home-nav nav a:hover { color: var(--foreground); }
-.home-hero { display: flex; justify-content: center; max-width: 1280px; margin: auto; padding: 88px 24px 80px; text-align: center; }
+.home-hero { display: flex; justify-content: center; max-width: 1280px; margin: auto; padding: 168px 24px 80px; text-align: center; }
 .home-hero-copy { max-width: 680px; }
 .home-hero .hero-description { margin-inline: auto; }
 .home-hero .hero-actions, .home-hero .home-wordmark, .home-hero .home-server { justify-content: center; }
@@ -273,9 +267,7 @@
   .cape-hero { gap: 48px; }
 }
 @media (max-width: 800px) {
-  .home-nav { flex-wrap: wrap; gap: 8px; padding: 16px 24px; }
-  .home-nav nav { gap: 24px; font-size: 13px; }
-  .home-hero { grid-template-columns: 1fr; gap: 32px; padding-top: 40px; padding-bottom: 40px; }
+  .home-hero { grid-template-columns: 1fr; gap: 32px; padding-top: 120px; padding-bottom: 40px; }
   .home-hero h1 { font-size: clamp(44px, 8vw, 64px); }
   .home-hero-image { min-height: 360px; }
   .home-hero-image > img { object-position: center 58%; }
@@ -288,9 +280,7 @@
   .hero-description { font-size: 16px; margin-top: 20px; }
 }
 @media (max-width: 480px) {
-  .home-brand { font-size: 20px; }
-  .home-nav nav { width: 100%; justify-content: space-between; }
-  .home-hero { padding-top: 24px; }
+  .home-hero { padding-top: 104px; }
   .home-metrics { grid-template-columns: repeat(2, 1fr); }
   .home-metrics strong { font-size: 28px; }
   .hero-actions { flex-direction: column; align-items: stretch; }
