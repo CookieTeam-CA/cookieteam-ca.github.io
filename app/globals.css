@@ -193,6 +193,11 @@
 .home-hero h1 > span { color: var(--primary); }
 .home-hero .home-wordmark { display: flex; align-items: baseline; flex-wrap: wrap; font-size: clamp(44px, 5.2vw, 74px); }
 .home-wordmark .char-slot { line-height: inherit; }
+/* slot-text empties the cells of removed letters. Keep their height, or the old letter is clipped away before it can roll out. */
+:is(.home-wordmark, .cape-hero-title) .char-sizer:empty::before { content: "\200b"; letter-spacing: 0; }
+/* The tight letter spacing makes cells narrower than their letter, so never clip them sideways. Left-aligned, a letter stays off its neighbour while its cell opens. */
+:is(.home-wordmark, .cape-hero-title) .char-slot.is-resizing { overflow-x: visible; }
+:is(.home-wordmark, .cape-hero-title) .char-slot.is-resizing > .char-face { justify-content: flex-start; }
 .home-wordmark > :last-child { color: var(--foreground); }
 .home-wordmark-rotation { position: relative; display: inline-grid; text-align: left; }
 .home-wordmark-measure { display: inline-grid; visibility: hidden; }
@@ -205,11 +210,11 @@
 .home-image-caption > span { font-size: 12px; color: #d1d0c7; }
 .home-image-caption strong { font-family: var(--font-nexa), sans-serif; font-size: 23px; line-height: 1.2; max-width: 300px; }
 .home-image-caption > span:last-child { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
-.home-server { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 32px; padding-block: 10px; color: var(--muted-foreground); font-size: 13px; min-height: 44px; text-align: left; }
-.home-server:hover { color: var(--foreground); }
+.home-server { display: flex; align-items: center; gap: 12px; width: fit-content; min-height: 44px; margin-bottom: 28px; padding-inline: 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--muted-foreground); font-size: 13px; line-height: 20px; white-space: nowrap; transition: color .2s, border-color .2s; }
+.home-server:hover { color: var(--foreground); border-color: oklch(1 0 0 / 20%); }
 .home-server > span:nth-child(2) { font-family: var(--font-geist-mono), monospace; }
-.home-server-status { border-left: 1px solid var(--border); padding-left: 10px; font-size: 12px; }
-.server-dot { width: 6px; height: 6px; border-radius: 50%; background: #a79f91; }
+.home-server-status { border-left: 1px solid var(--border); padding-left: 12px; color: var(--foreground); font-variant-numeric: tabular-nums; }
+.server-dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: #a79f91; }
 .server-dot.online { background: #7eb99a; }
 .home-metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; max-width: 1232px; margin: 0 auto 32px; padding: 32px 0; border-block: 1px solid var(--border); }
 .home-metrics > div { display: flex; flex-direction: column; gap: 8px; }
@@ -285,8 +290,10 @@
   .home-metrics strong { font-size: 28px; }
   .hero-actions { flex-direction: column; align-items: stretch; }
   .hero-actions [data-slot="button"] { justify-content: space-between; }
-  .home-server { gap: 8px 10px; margin-top: 24px; }
-  .home-server-status { flex-basis: 100%; order: 1; border: 0; padding-left: 0; }
+}
+@media (max-width: 360px) {
+  .home-server { gap: 8px; padding-inline: 12px; font-size: 12px; }
+  .home-server-status { padding-left: 8px; }
 }
 
 .cape-faq { display: grid; grid-template-columns: 1fr 1.4fr; gap: 80px; max-width: 1280px; margin: 0 auto; padding: 64px 24px 80px; }

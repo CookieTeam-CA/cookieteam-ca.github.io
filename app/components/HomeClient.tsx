@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Asset } from "../lib/types";
 import { Session } from "next-auth";
 import SiteHeader from "./SiteHeader";
+import MapSection from "./MapSection";
 import SetupWizard from "./SetupWizard";
 import { useElementActive, usePageVisible, useReducedMotion } from "../lib/visibility";
 import { SlotText } from "slot-text/react";
@@ -85,7 +86,7 @@ export default function HomeClient({ initialAssets, session }: { initialAssets: 
       <SiteHeader />
       <section ref={heroRef} className="home-hero">
         <div className="home-hero-copy">
-          <button onClick={handleCopyIp} className="home-server" aria-label="Serveradresse play.cookieattack.de kopieren" aria-describedby="home-server-status"><span className={serverStatus.online ? "server-dot online" : "server-dot"} /><span>play.cookieattack.de</span><span id="home-server-status" className="home-server-status">{serverStatus.loading ? <><Skeleton className="inline-block h-3 w-24 align-middle" /><span className="sr-only">Serverstatus wird geladen</span></> : serverStatus.online ? serverStatus.players ? serverStatus.players.online + " Spieler online" : "Online" : "Offline"}</span><span className="copy-feedback" data-copied={copied}><Copy size={16} aria-hidden="true" /><Check size={16} aria-hidden="true" /></span><span role="status" className="sr-only">{copied ? "Serveradresse kopiert" : ""}</span></button>
+          <button onClick={handleCopyIp} className="home-server" aria-label="Serveradresse play.cookieattack.de kopieren" aria-describedby="home-server-status"><span className={serverStatus.online ? "server-dot online" : "server-dot"} /><span>play.cookieattack.de</span><span id="home-server-status" className="home-server-status">{serverStatus.loading ? <><Skeleton className="inline-block h-3 w-14 align-middle" /><span className="sr-only">Serverstatus wird geladen</span></> : serverStatus.online ? serverStatus.players ? <>{serverStatus.players.online}<span className="sr-only"> Spieler</span> online</> : "Online" : "Offline"}</span><span className="copy-feedback" data-copied={copied}><Copy size={16} aria-hidden="true" /><Check size={16} aria-hidden="true" /></span><span role="status" className="sr-only">{copied ? "Serveradresse kopiert" : ""}</span></button>
           <h1 className="home-wordmark"><span>Cookie</span><span className="home-wordmark-rotation">
             <span className="home-wordmark-measure" aria-hidden="true">{rotatingWords.map(word => <span key={word}>{Array.from(word, (char, index) => <span key={index}>{char}</span>)}</span>)}</span>
             <SlotText text={rotatingWords[activeWordIndex]} options={{ skipUnchanged: false, duration: reducedMotion ? 0 : 800, bounce: 0 }} />
@@ -101,6 +102,7 @@ export default function HomeClient({ initialAssets, session }: { initialAssets: 
       <div ref={statsSectionRef} className="home-metrics">{stats.map(stat => <div key={stat.label}><strong><StatNumber value={stat.value} prefix={stat.prefix} suffix={stat.suffix} decimals={stat.decimals} /></strong><span>{stat.label}</span></div>)}</div>
       <SetupWizard session={session} />
       <TimelineSection />
+      <MapSection />
 
       <DownloadSection />
 

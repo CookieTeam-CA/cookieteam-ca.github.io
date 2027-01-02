@@ -59,7 +59,7 @@ function Wordmark({ name }: { name: string }) {
 
 type Props = {
   locale?: NavLocale;
-  /** Shown at the right end of the bar, in place of the Discord link. */
+  /** Shown at the right end of the bar, in place of the Discord link, which only shows on desktop. */
   account?: ReactNode;
   /** The main action of the area, next to its pages. */
   action?: { href: string; label: string };
@@ -114,7 +114,6 @@ export default function SiteHeader({ locale = "de", account, action, badges }: P
 
   const pageLink = (item: NavPage, className: string, marker?: ReactNode) => <Link key={item.href} href={item.href} onClick={close} onNavigate={navigateTo(item.href)}
     aria-current={item === page ? "page" : undefined} className={`${focusRing} ${className}`}>{item === page && marker}{item.label[locale]}{badges?.[item.href]}</Link>;
-  const discord = (className: string) => <a href="https://dc.cookieattack.de" target="_blank" rel="noopener noreferrer" onClick={close} className={`${focus} ${className}`}>Discord<ArrowUpRight aria-hidden="true" className="size-4" /></a>;
 
   return <header ref={header} className="fixed top-3 left-1/2 z-40 w-[calc(100%-32px)] max-w-7xl -translate-x-1/2 select-none">
     <div ref={bar} className="rounded-2xl border border-border bg-[#141414]/90 shadow-[0_2px_15px_rgba(0,0,0,0.3)] backdrop-blur-xl">
@@ -133,7 +132,7 @@ export default function SiteHeader({ locale = "de", account, action, badges }: P
         </nav>
 
         <div className="flex min-w-0 items-center gap-1">
-          {account ?? discord("hidden min-h-11 items-center gap-1.5 px-3 text-sm font-medium text-zinc-400 transition-colors hover:text-white md:flex")}
+          {account ?? <a href="https://dc.cookieattack.de" target="_blank" rel="noopener noreferrer" className={`hidden min-h-11 items-center gap-1.5 px-3 text-sm font-medium text-zinc-400 transition-colors hover:text-white md:flex ${focus}`}>Discord<ArrowUpRight aria-hidden="true" className="size-4" /></a>}
           <Button ref={menuButton} type="button" variant="ghost" size="icon" className="size-11 md:hidden" aria-label={menuOpen ? text.close : text.open}
             aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(!menuOpen)}>
             <span aria-hidden="true" className="relative size-5 *:absolute *:inset-0 *:size-5! *:transition-[opacity,rotate] *:duration-200 motion-reduce:*:transition-none">
@@ -162,7 +161,6 @@ export default function SiteHeader({ locale = "de", account, action, badges }: P
           {action && <Link href={action.href} onClick={close} className={`flex min-h-11 items-center px-3 text-sm font-medium text-primary hover:bg-white/5 ${focus}`}>{action.label}</Link>}
         </div>}
       </div>)}
-      {discord("flex min-h-12 items-center gap-1.5 px-3 font-medium text-zinc-300 hover:bg-white/5")}
     </nav>
   </header>;
 }
